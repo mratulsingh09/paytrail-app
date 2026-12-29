@@ -1,0 +1,172 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#111827, #e5e7eb);
+  --muted: light-dark(#5b6472, #9ca3af);
+  --background: light-dark(#ffffff, #0f141c);
+  --surface: light-dark(#f4f6f9, #171e29);
+  --border: light-dark(#d5dae2, #2b3442);
+  --accent: light-dark(#1d4ed8, #8ab4ff);
+  --in: light-dark(#0f6b3a, #6ee7a8);
+  --warning: light-dark(#8a4b00, #ffc266);
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+  margin: 0;
+}
+
+header p,
+footer,
+small {
+  color: var(--muted);
+}
+
+small {
+  display: block;
+  font-size: 0.8rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.wide,
+form button {
+  grid-column: 1 / -1;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  padding: 0.5rem 0.6rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  min-width: 0;
+}
+
+button {
+  cursor: pointer;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.warning {
+  color: var(--warning);
+  border-left: 4px solid currentColor;
+  padding: 0.5rem 0.75rem;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.summary strong {
+  display: block;
+  font-size: 1.8rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filter {
+  display: inline-grid;
+  margin-bottom: 0.75rem;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+td select {
+  padding: 0.2rem 0.4rem;
+}
+
+td small {
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.in,
+.receipt {
+  color: var(--in);
+}
+
+footer {
+  margin-top: 2.5rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 40rem) {
+  form {
+    grid-template-columns: 1fr;
+  }
+}

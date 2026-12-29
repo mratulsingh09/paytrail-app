@@ -1,0 +1,54 @@
+# Paytrail
+
+An income statement from your Stellar address, for freelancers, bounty winners and
+Wave contributors who need to show what they earned: for taxes, a bank or a visa
+application. No login, and never a secret key.
+
+![A statement with total income, download buttons and labelled payments](docs/screenshot.jpg)
+
+*The screenshot uses saved test history with the addresses replaced.*
+
+- Every payment in and out for the last 12 months, including Soroban transfers
+- A label on each: income, transfer, swap, fee or other. Change any of them.
+- Its value in USD, GBP or CAD on the day
+- CSV and PDF downloads with a transaction link on every row
+
+A statement is a record of payments. **It is not tax advice.**
+
+## Run it
+
+You need Node 22 or newer and the API from
+[tap-backend](https://github.com/tapped-twice/tap-backend) running on port 8787.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8787` | Where the API is |
+| `VITE_NETWORK` | `public` | `testnet` points the transaction links at testnet |
+
+`npm run build` writes a static site to `dist/` that any free static host can serve.
+
+## Privacy
+
+The address is sent to the API to build the statement and is not stored or put in
+the page URL. CSV and PDF files are made in your browser.
+
+## Not done yet
+
+- No public demo yet.
+- Currencies NGN, KES, GHS, INR, BRL and EUR.
+- Combining several addresses into one statement.
+- Saving changed labels: they reset when you reload.
+- A layout built for phones (the table scrolls sideways for now).
+- Koinly and QuickBooks exports, and translated statements.
+- The PDF cannot show memos written in non-Latin alphabets.
+
+## License
+
+[MIT](LICENSE)
