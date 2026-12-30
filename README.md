@@ -7,9 +7,9 @@ An income statement from your Stellar address, for freelancers, bounty winners a
 Wave contributors who need to show what they earned: for taxes, a bank or a visa
 application. No login, and never a secret key.
 
-![A statement with total income, download buttons and labelled payments](docs/screenshot.jpg)
+![The form beside a sample statement, with income highlighted in yellow](docs/screenshot.jpg)
 
-*The screenshot uses saved test history with the addresses replaced.*
+*The payments in the sample statement are made up.*
 
 - Every payment in and out for the last 12 months, including Soroban transfers
 - A label on each: income, transfer, swap, fee or other. Change any of them.

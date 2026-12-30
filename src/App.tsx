@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { toCsv } from './csv';
+import { Sample } from './Sample';
 import {
   DISCLAIMER,
   explorerLink,
@@ -16,6 +17,14 @@ const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8787').replac
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const today = new Date();
 const earliest = day(new Date(today.getTime() - 364 * 24 * 60 * 60 * 1000));
+
+const LABEL_MEANINGS: Record<Label, string> = {
+  income: 'Money someone else paid you. Only this counts towards your total.',
+  transfer: 'Moves between addresses you told us are yours.',
+  swap: 'One asset exchanged for another.',
+  fee: 'What the Stellar network charged you.',
+  other: 'Money you sent, likely spam, and tokens we have no price for.',
+};
 
 function save(name: string, blob: Blob) {
   const link = document.createElement('a');
@@ -37,11 +46,16 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
   const [filter, setFilter] = useState<Label | 'all'>('all');
+  const statementRef = useRef<HTMLElement>(null);
 
   // A free host puts the API to sleep when idle, so start waking it as the page opens.
   useEffect(() => {
     fetch(`${API_URL}/health`).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (result) statementRef.current?.scrollIntoView();
+  }, [result]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -56,6 +70,7 @@ export function App() {
     setBusy(true);
     setResult(null);
     setChanges(new Map());
+    setFilter('all');
     const slowTimer = setTimeout(() => setSlow(true), 8000);
     try {
       const response = await fetch(`${API_URL}/statement`, {
@@ -93,110 +108,151 @@ export function App() {
   const income = statement && incomeTotals(statement.entries);
   const fileName = statement ? `paytrail-${statement.from}-to-${statement.to}` : '';
 
+  const countOf = (label: Label) => statement?.entries.filter((e) => e.label === label).length ?? 0;
+
   return (
-    <main>
-      <header>
-        <h1>Paytrail</h1>
-        <p>An income statement from your Stellar address. No login, and never a secret key.</p>
-      </header>
+    <>
+      <div className={statement ? 'hero compact' : 'hero'}>
+        <header className="wrap">
+          <span className="brand">
+            <svg viewBox="0 0 14 22" width="16" height="25" aria-hidden="true">
+              <path d="M0 0h14v22l-3.5-2.4L7 22l-3.5-2.4L0 22z" fill="#fff" />
+              <path d="M3 5h8v2H3z" fill="#2434c4" />
+              <path d="M2 10h10v5H2z" fill="#ffe14a" />
+            </svg>
+            Paytrail
+          </span>
+          <a href="https://github.com/paytrail-income" target="_blank" rel="noreferrer">
+            Source code
+          </a>
+        </header>
 
-      <form onSubmit={submit}>
-        <label className="wide">
-          Public address
-          <input
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="G…"
-            required
-            spellCheck={false}
-            autoComplete="off"
-          />
-        </label>
-        <label>
-          From
-          <input type="date" value={from} min={earliest} max={to} onChange={(e) => setFrom(e.target.value)} required />
-        </label>
-        <label>
-          To
-          <input type="date" value={to} min={from} max={day(today)} onChange={(e) => setTo(e.target.value)} required />
-        </label>
-        <label>
-          Currency
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="wide">
-          Your other addresses (optional, so moves between them are not counted as income)
-          <input value={own} onChange={(e) => setOwn(e.target.value)} placeholder="G…, G…" spellCheck={false} autoComplete="off" />
-        </label>
-        <button disabled={busy}>{busy ? 'Reading your payments…' : 'Make statement'}</button>
-      </form>
-
-      {slow && (
-        <p role="status">
-          Still working. A server that has been idle can take about a minute to wake up.
-        </p>
-      )}
-
-      {error && (
-        <p className="warning" role="alert">
-          {error}
-        </p>
-      )}
-
-      {statement && income && (
-        <section>
-          {statement.warnings.map((warning) => (
-            <p className="warning" role="alert" key={warning}>
-              {warning}
+        <div className="wrap split">
+          <div>
+            <h1>Show what you earned on Stellar</h1>
+            <p className="lead">
+              Get an income statement from your public address, with each payment valued on the day
+              it arrived. No login, and never a secret key.
             </p>
-          ))}
 
-          <div className="summary">
-            <div>
-              <span>Total income</span>
-              <strong>{money(income.total, statement.currency)}</strong>
-              {income.withoutPrice > 0 && (
-                <small>{income.withoutPrice} income row(s) have no price and are not counted.</small>
-              )}
-            </div>
-            <div className="actions">
-              <button
-                type="button"
-                onClick={() => save(`${fileName}.csv`, new Blob([toCsv(statement)], { type: 'text/csv' }))}
-              >
-                Download CSV
+            <form onSubmit={submit}>
+              <label className="wide">
+                Public address
+                <input
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="G…"
+                  required
+                  spellCheck={false}
+                  autoComplete="off"
+                />
+              </label>
+              <label>
+                From
+                <input type="date" value={from} min={earliest} max={to} onChange={(e) => setFrom(e.target.value)} required />
+              </label>
+              <label>
+                To
+                <input type="date" value={to} min={from} max={day(today)} onChange={(e) => setTo(e.target.value)} required />
+              </label>
+              <label>
+                Currency
+                <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+                  {CURRENCIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="wide">
+                Your other addresses (optional)
+                <input
+                  value={own}
+                  onChange={(e) => setOwn(e.target.value)}
+                  placeholder="G…, G…"
+                  spellCheck={false}
+                  autoComplete="off"
+                  aria-describedby="own-hint"
+                />
+                <small id="own-hint">Money you move between them is not counted as income.</small>
+              </label>
+              <button className="primary" disabled={busy}>
+                {busy ? 'Reading your payments…' : 'Make statement'}
               </button>
-              <button
-                type="button"
-                onClick={async () => (await import('./pdf')).toPdf(statement).save(`${fileName}.pdf`)}
-              >
-                Download PDF
-              </button>
-            </div>
+            </form>
+
+            {slow && (
+              <p role="status">
+                Still working. A server that has been idle can take about a minute to wake up.
+              </p>
+            )}
+
+            {error && (
+              <p className="warning" role="alert">
+                {error}
+              </p>
+            )}
           </div>
 
-          <label className="filter">
-            Show
-            <select value={filter} onChange={(e) => setFilter(e.target.value as Label | 'all')}>
-              <option value="all">all {statement.entries.length} rows</option>
-              {LABELS.map((l) => (
-                <option key={l} value={l}>
-                  {l} ({statement.entries.filter((e) => e.label === l).length})
-                </option>
-              ))}
-            </select>
-          </label>
+          {!statement && <Sample />}
+        </div>
+      </div>
 
-          {rows.length === 0 ? (
-            <p>No payments to show for this choice.</p>
-          ) : (
-            <div className="table">
+      <main className="wrap">
+        {statement && income ? (
+          <section className="statement" ref={statementRef}>
+            {statement.warnings.map((warning) => (
+              <p className="warning" role="alert" key={warning}>
+                {warning}
+              </p>
+            ))}
+
+            <div className="summary">
+              <div>
+                <h2>Total income</h2>
+                <strong>
+                  <mark>{money(income.total, statement.currency)}</mark>
+                </strong>
+                <p>
+                  {statement.from} to {statement.to} (UTC), for{' '}
+                  <span className="nowrap" title={statement.address}>{shortAddress(statement.address)}</span>
+                </p>
+                {income.withoutPrice > 0 && (
+                  <p>{income.withoutPrice} income row(s) have no price and are not counted.</p>
+                )}
+              </div>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={async () => (await import('./pdf')).toPdf(statement).save(`${fileName}.pdf`)}
+                >
+                  Download PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => save(`${fileName}.csv`, new Blob([toCsv(statement)], { type: 'text/csv' }))}
+                >
+                  Download CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="filters" role="group" aria-label="Show payments labelled">
+              <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
+                all <span>{statement.entries.length}</span>
+              </button>
+              {LABELS.filter((l) => countOf(l) > 0 || l === filter).map((l) => (
+                <button key={l} type="button" aria-pressed={filter === l} onClick={() => setFilter(l)}>
+                  {l} <span>{countOf(l)}</span>
+                </button>
+              ))}
+            </div>
+
+            {rows.length === 0 ? (
+              <p>No payments to show for this choice.</p>
+            ) : (
               <table>
                 <thead>
                   <tr>
@@ -211,16 +267,22 @@ export function App() {
                 <tbody>
                   {rows.map((e) => (
                     <tr key={e.id}>
-                      <td>{e.date.slice(0, 10)}</td>
-                      <td className={`number ${e.direction}`}>
+                      <td className="date">{e.date.slice(0, 10)}</td>
+                      <td className="number amount">
                         {e.direction === 'in' ? '+' : '−'}
                         {shortAmount(e.amount)}{' '}
                         <abbr title={e.asset.issuer ? `Issued by ${e.asset.issuer}` : 'Stellar lumens'}>
                           {e.asset.code}
                         </abbr>
                       </td>
-                      <td className="number">{money(e.value, statement.currency)}</td>
-                      <td>
+                      <td className="number value">
+                        {e.label === 'income' && e.value !== null ? (
+                          <mark>{money(e.value, statement.currency)}</mark>
+                        ) : (
+                          money(e.value, statement.currency)
+                        )}
+                      </td>
+                      <td className="label">
                         <select
                           aria-label={`Label for ${e.date.slice(0, 10)} ${e.asset.code}`}
                           value={e.label}
@@ -234,7 +296,7 @@ export function App() {
                         </select>
                         <small>{e.labelReason}</small>
                       </td>
-                      <td>
+                      <td className="party">
                         <span title={e.counterparty ?? undefined}>{shortAddress(e.counterparty)}</span>
                         {e.receipt ? (
                           <small className="receipt">Payer confirmed: {e.receipt.reason}</small>
@@ -242,7 +304,7 @@ export function App() {
                           e.memo && <small>{e.memo}</small>
                         )}
                       </td>
-                      <td>
+                      <td className="proof">
                         <a href={explorerLink(e)} target="_blank" rel="noreferrer">
                           View
                         </a>
@@ -251,12 +313,34 @@ export function App() {
                   ))}
                 </tbody>
               </table>
+            )}
+          </section>
+        ) : (
+          <section className="about">
+            <div>
+              <h2>Only income is counted</h2>
+              <p>
+                Every payment gets a label, and you can change any of them. The total and your
+                downloads follow your changes.
+              </p>
+              <p>
+                Each row links to its transaction on the Stellar network, so whoever reads your
+                statement can check it.
+              </p>
             </div>
-          )}
-        </section>
-      )}
+            <dl>
+              {LABELS.map((l) => (
+                <div key={l}>
+                  <dt>{l === 'income' ? <mark>{l}</mark> : l}</dt>
+                  <dd>{LABEL_MEANINGS[l]}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </main>
 
-      <footer>
+      <footer className="wrap">
         <p>{DISCLAIMER}</p>
         <p>
           Your statement is built when you ask and is not stored. Price data by{' '}
@@ -266,6 +350,6 @@ export function App() {
           .
         </p>
       </footer>
-    </main>
+    </>
   );
 }
