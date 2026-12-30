@@ -33,6 +33,8 @@ Open http://localhost:5173.
 | `VITE_NETWORK` | `public` | `testnet` points the transaction links at testnet |
 
 `npm run build` writes a static site to `dist/` that any free static host can serve.
+The free demo setup is in the backend's
+[DEPLOY.md](https://github.com/tapped-twice/tap-backend/blob/paytrail/DEPLOY.md).
 
 ## Privacy
 

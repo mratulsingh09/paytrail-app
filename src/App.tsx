@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { toCsv } from './csv';
 import {
   DISCLAIMER,
@@ -35,7 +35,13 @@ export function App() {
   const [changes, setChanges] = useState<ReadonlyMap<string, Label>>(new Map());
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [filter, setFilter] = useState<Label | 'all'>('all');
+
+  // A free host puts the API to sleep when idle, so start waking it as the page opens.
+  useEffect(() => {
+    fetch(`${API_URL}/health`).catch(() => {});
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -50,6 +56,7 @@ export function App() {
     setBusy(true);
     setResult(null);
     setChanges(new Map());
+    const slowTimer = setTimeout(() => setSlow(true), 8000);
     try {
       const response = await fetch(`${API_URL}/statement`, {
         method: 'POST',
@@ -62,8 +69,11 @@ export function App() {
           ownAddresses: own.split(/[\s,]+/).filter(Boolean),
         }),
       });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error);
+      // A host that is still waking the API can answer with a page that is not JSON.
+      const body = await response.json().catch(() => null);
+      if (!response.ok || !body) {
+        throw new Error(body?.error ?? 'The server is not ready. Try again in a minute.');
+      }
       setResult(body as Statement);
     } catch (caught) {
       setError(
@@ -72,6 +82,8 @@ export function App() {
           : (caught as Error).message || 'Something went wrong.',
       );
     } finally {
+      clearTimeout(slowTimer);
+      setSlow(false);
       setBusy(false);
     }
   }
@@ -124,6 +136,12 @@ export function App() {
         </label>
         <button disabled={busy}>{busy ? 'Reading your payments…' : 'Make statement'}</button>
       </form>
+
+      {slow && (
+        <p role="status">
+          Still working. A server that has been idle can take about a minute to wake up.
+        </p>
+      )}
 
       {error && (
         <p className="warning" role="alert">
