@@ -4,10 +4,12 @@ import {
   DISCLAIMER,
   explorerLink,
   incomeTotals,
+  IS_TESTNET,
   money,
   PRICE_CREDIT,
   shortAddress,
   shortAmount,
+  TESTNET_NOTICE,
 } from './statement';
 import type { Statement } from './types';
 
@@ -23,6 +25,9 @@ export function toPdf(statement: Statement): jsPDF {
     doc.text(lines, left, y);
     y += lines.length * size * 1.15 + gap;
   };
+  if (IS_TESTNET) {
+    write(TESTNET_NOTICE, 11, 8);
+  }
 
   const income = incomeTotals(statement.entries);
   write('Income statement', 18, 8);

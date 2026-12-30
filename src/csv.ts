@@ -1,4 +1,4 @@
-import { DISCLAIMER, explorerLink, incomeTotals, NO_PRICE, PRICE_CREDIT } from './statement';
+import { DISCLAIMER, explorerLink, incomeTotals, IS_TESTNET, NO_PRICE, PRICE_CREDIT, TESTNET_NOTICE } from './statement';
 import type { Statement } from './types';
 
 /**
@@ -13,6 +13,9 @@ export function csvCell(value: string): string {
 export function toCsv(statement: Statement): string {
   const currency = statement.currency.toUpperCase();
   const rows: string[][] = statement.warnings.map((warning) => ['WARNING', warning]);
+  if (IS_TESTNET) {
+    rows.unshift(['NOTICE', TESTNET_NOTICE]);
+  }
   rows.push([
     'Date (UTC)',
     'Direction',

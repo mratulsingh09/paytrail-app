@@ -5,6 +5,8 @@ export const PRICE_CREDIT = 'Price data by CoinGecko (https://www.coingecko.com/
 export const NO_PRICE = 'no price found';
 
 const NETWORK = import.meta.env?.VITE_NETWORK === 'testnet' ? 'testnet' : 'public';
+export const IS_TESTNET = NETWORK === 'testnet';
+export const TESTNET_NOTICE = 'Testnet — this statement is from the Stellar test network, not real payments.';
 
 export function explorerLink(entry: Entry): string {
   const base = `https://stellar.expert/explorer/${NETWORK}`;

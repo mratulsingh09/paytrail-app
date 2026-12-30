@@ -4,9 +4,11 @@ import {
   DISCLAIMER,
   explorerLink,
   incomeTotals,
+  IS_TESTNET,
   money,
   shortAddress,
   shortAmount,
+  TESTNET_NOTICE,
   withLabels,
 } from './statement';
 import { CURRENCIES, LABELS, type Label, type Statement } from './types';
@@ -99,6 +101,11 @@ export function App() {
         <h1>Paytrail</h1>
         <p>An income statement from your Stellar address. No login, and never a secret key.</p>
       </header>
+      {IS_TESTNET && (
+        <p role="status" className="testnet-banner">
+          {TESTNET_NOTICE}
+        </p>
+      )}
 
       <form onSubmit={submit}>
         <label className="wide">
