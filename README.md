@@ -18,6 +18,9 @@ application. No login, and never a secret key.
 
 A statement is a record of payments. **It is not tax advice.**
 
+The other parts: the [backend](https://github.com/paytrail-income/paytrail-backend) and the
+[receipts contract](https://github.com/paytrail-income/paytrail-contracts).
+
 ## Run it
 
 You need Node 22 or newer and the API from
