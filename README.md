@@ -1,5 +1,8 @@
 # Paytrail
 
+**Live demo:** https://paytrail-income-app.onrender.com. It runs on a free plan, so the first
+statement after a quiet spell can take about a minute.
+
 An income statement from your Stellar address, for freelancers, bounty winners and
 Wave contributors who need to show what they earned: for taxes, a bank or a visa
 application. No login, and never a secret key.
@@ -43,7 +46,6 @@ the page URL. CSV and PDF files are made in your browser.
 
 ## Not done yet
 
-- No public demo yet.
 - Currencies NGN, KES, GHS, INR, BRL and EUR.
 - Combining several addresses into one statement.
 - Saving changed labels: they reset when you reload.
