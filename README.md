@@ -18,7 +18,7 @@ A statement is a record of payments. **It is not tax advice.**
 ## Run it
 
 You need Node 22 or newer and the API from
-[tap-backend](https://github.com/tapped-twice/tap-backend) running on port 8787.
+[paytrail-backend](https://github.com/paytrail-income/paytrail-backend) running on port 8787.
 
 ```sh
 npm ci
@@ -34,7 +34,7 @@ Open http://localhost:5173.
 
 `npm run build` writes a static site to `dist/` that any free static host can serve.
 The free demo setup is in the backend's
-[DEPLOY.md](https://github.com/tapped-twice/tap-backend/blob/paytrail/DEPLOY.md).
+[DEPLOY.md](https://github.com/paytrail-income/paytrail-backend/blob/paytrail/DEPLOY.md).
 
 ## Privacy
 
